@@ -61,51 +61,51 @@ func draw(_ pixels: Int) {
     border(base, color(0xE1FFFC, 0.25), 11)
     NSGraphicsContext.restoreGraphicsState()
 
-    // Two rounded strokes form the A. The lower diamond replaces its crossbar.
-    func stroke(_ x: CGFloat, _ y: CGFloat, _ x2: CGFloat, _ y2: CGFloat, _ width: CGFloat) -> NSBezierPath {
-        let length = hypot(x2 - x, y2 - y)
-        let path = roundBox(-width / 2, -width / 2, width, length + width, width / 2)
-        var t = AffineTransform()
-        t.translate(x: x, y: y)
-        t.rotate(byRadians: atan2(y2 - y, x2 - x) - .pi / 2)
-        path.transform(using: t)
-        return path
+    // Optical sizing keeps the counters open at Finder sidebar sizes.
+    let small = pixels <= 32
+    let weight: CGFloat = small ? 111 : 102
+    func ribbon(_ path: NSBezierPath, _ width: CGFloat) -> NSBezierPath {
+        let outline = path.cgPath.copy(strokingWithWidth: width, lineCap: .round, lineJoin: .round, miterLimit: 10)
+        return NSBezierPath(cgPath: outline)
     }
-    let w: CGFloat = pixels <= 32 ? 159 : 148
-    let right = stroke(512, 727, 736, 309, w)
-    let left = stroke(288, 309, 512, 727, w)
-    shadow(right, 26 * scale, -14 * scale, color(0x010D31, 0.68))
-    shade(right, [0x1945BF, 0x238CEF, 0x56E4FD], -59)
-    border(right, color(0xB7F9FF, 0.38), 4)
-    shadow(left, 26 * scale, -12 * scale, color(0x012A50, 0.58))
-    shade(left, [0xE7FFF8, 0x65FFDF, 0x0BD2C6], -110)
-    border(left, color(0xE4FFFC, 0.67), 4)
-    let star = NSBezierPath()
-    star.move(to: NSPoint(x: 512, y: 470))
-    for _ in 0..<4 {
-        star.curve(
-            to: NSPoint(x: 527, y: 456), controlPoint1: NSPoint(x: 520, y: 470),
-            controlPoint2: NSPoint(x: 524, y: 465))
-        star.curve(
-            to: NSPoint(x: 608, y: 375), controlPoint1: NSPoint(x: 540, y: 404),
-            controlPoint2: NSPoint(x: 556, y: 388))
-        star.curve(
-            to: NSPoint(x: 622, y: 360), controlPoint1: NSPoint(x: 617, y: 372),
-            controlPoint2: NSPoint(x: 622, y: 368))
-        var t = AffineTransform()
-        t.translate(x: 512, y: 360)
-        t.rotate(byDegrees: 90)
-        t.translate(x: -512, y: -360)
-        star.transform(using: t)
-    }
-    star.close()
-    var inset = AffineTransform()
-    inset.translate(x: 512, y: 350)
-    inset.scale(0.84)
-    inset.translate(x: -512, y: -360)
-    star.transform(using: inset)
-    shadow(star, 24 * scale, 0, color(0x63FEF3, 0.46))
-    shade(star, [0xFFFFFF, 0xBCFFF6], -60)
+    let leg = NSBezierPath()
+    leg.move(to: NSPoint(x: 614, y: 705))
+    leg.line(to: NSPoint(x: 788, y: 318))
+    let right = ribbon(leg, weight)
+    shadow(right, 20 * scale, -8 * scale, color(0x081649, 0.52))
+    shade(right, [0x1852B7, 0x347BFA, 0x60BCFF], -62)
+
+    // The curved foot of the S turns upward to form the left stroke of the A.
+    let sweep = NSBezierPath()
+    sweep.move(to: NSPoint(x: 244, y: 318))
+    sweep.line(to: NSPoint(x: 336, y: 318))
+    sweep.curve(
+        to: NSPoint(x: 476, y: 414), controlPoint1: NSPoint(x: 419, y: 318),
+        controlPoint2: NSPoint(x: 449, y: 357))
+    sweep.line(to: NSPoint(x: 614, y: 705))
+    let diagonal = ribbon(sweep, weight)
+    shadow(diagonal, 23 * scale, -8 * scale, color(0x020F35, 0.55))
+    shade(diagonal, [0x2C8AEF, 0x42E3F8, 0xB3FFFE], 59)
+    let arc = NSBezierPath()
+    arc.move(to: NSPoint(x: 456, y: 705))
+    arc.line(to: NSPoint(x: 359, y: 705))
+    arc.curve(
+        to: NSPoint(x: 341, y: 516), controlPoint1: NSPoint(x: 229, y: 705), controlPoint2: NSPoint(x: 203, y: 544)
+    )
+    arc.curve(
+        to: NSPoint(x: 389, y: 502), controlPoint1: NSPoint(x: 358, y: 511), controlPoint2: NSPoint(x: 373, y: 507)
+    )
+    arc.curve(
+        to: NSPoint(x: 336, y: 318), controlPoint1: NSPoint(x: 522, y: 464), controlPoint2: NSPoint(x: 460, y: 318)
+    )
+    arc.line(to: NSPoint(x: 244, y: 318))
+    let letter = ribbon(arc, weight)
+    shade(letter, [0xDBFFF8, 0x67FFE0, 0x13D6C9, 0x2A9DFF], -96)
+
+    // The status light takes the place of the crossbar.
+    let node = NSBezierPath(ovalIn: NSRect(x: 576, y: 318, width: 88, height: 88))
+    shadow(node, 18 * scale, 0, color(0x5AF6E4, 0.43))
+    shade(node, [0xFFFFFF, 0x9DFFF5], -72)
 }
 let folder = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

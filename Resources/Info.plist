@@ -2,22 +2,24 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>AgentBar</string>
+	<string>SideAgents</string>
 	<key>CFBundleExecutable</key>
-	<string>AgentBar</string>
+	<string>SideAgents</string>
 	<key>CFBundleIconFile</key>
-	<string>AgentBar.icns</string>
+	<string>SideAgents.icns</string>
 	<key>CFBundleIdentifier</key>
-	<string>local.agentbar.desktop</string>
+	<string>local.sideagents.desktop</string>
 	<key>CFBundleName</key>
-	<string>AgentBar</string>
+	<string>SideAgents</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>2.5.0</string>
+	<string>2.6.0</string>
 	<key>CFBundleVersion</key>
-	<string>12</string>
+	<string>13</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>15.0</string>
 	<key>LSUIElement</key>
@@ -25,6 +27,6 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>AgentBar · 2026</string>
+	<string>SideAgents · 2026</string>
 </dict>
 </plist>

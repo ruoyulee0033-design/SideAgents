@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "AgentBar",
+    name: "SideAgents",
     platforms: [.macOS(.v15)],
-    products: [.executable(name: "AgentBar", targets: ["AgentBar"])],
+    products: [.executable(name: "SideAgents", targets: ["SideAgents"])],
     targets: [
-        .executableTarget(name: "AgentBar"),
-        .testTarget(name: "AgentBarTests", dependencies: ["AgentBar"])
+        .executableTarget(name: "SideAgents", resources: [.copy("Translations.json")]),
+        .testTarget(name: "SideAgentsTests", dependencies: ["SideAgents"])
     ],
     swiftLanguageModes: [.v5]
 )

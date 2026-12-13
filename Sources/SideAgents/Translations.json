@@ -1,0 +1,186 @@
+{
+  "shelfTitle": {
+    "en": "SideAgents · File Shelf",
+    "zh-Hans": "SideAgents · 文件暂存"
+  },
+  "loginError": {
+    "en": "Couldn’t change the login setting for SideAgents",
+    "zh-Hans": "无法更改 SideAgents 登录启动设置"
+  },
+  "up": {
+    "en": "Move Up",
+    "zh-Hans": "向上移"
+  },
+  "down": {
+    "en": "Move Down",
+    "zh-Hans": "向下移"
+  },
+  "remove": {
+    "en": "Remove from SideAgents",
+    "zh-Hans": "从 SideAgents 移除"
+  },
+  "addApps": {
+    "en": "Add Apps…",
+    "zh-Hans": "添加应用…"
+  },
+  "display": {
+    "en": "Display",
+    "zh-Hans": "显示屏"
+  },
+  "automatic": {
+    "en": "Automatic (Leftmost)",
+    "zh-Hans": "自动（最左侧）"
+  },
+  "unavailable": {
+    "en": "Selected display unavailable. Using the leftmost display.",
+    "zh-Hans": "已选屏幕未连接，暂用最左侧"
+  },
+  "minimize": {
+    "en": "Enable Window Minimization…",
+    "zh-Hans": "启用窗口最小化…"
+  },
+  "loginPending": {
+    "en": "Open at Login (Approval Required)…",
+    "zh-Hans": "登录时启动（等待系统批准）…"
+  },
+  "login": {
+    "en": "Open at Login",
+    "zh-Hans": "登录时启动"
+  },
+  "checkNetwork": {
+    "en": "Check Connections Now",
+    "zh-Hans": "重新检测网络"
+  },
+  "about": {
+    "en": "About SideAgents",
+    "zh-Hans": "关于 SideAgents"
+  },
+  "quit": {
+    "en": "Quit SideAgents",
+    "zh-Hans": "退出 SideAgents"
+  },
+  "addTitle": {
+    "en": "Add Apps to SideAgents",
+    "zh-Hans": "向 SideAgents 添加应用"
+  },
+  "add": {
+    "en": "Add",
+    "zh-Hans": "添加"
+  },
+  "addHint": {
+    "en": "This adds shortcuts to the sidebar. macOS and each app control which icons appear in the Dock.",
+    "zh-Hans": "仅在左侧添加快捷入口。原生程序坞图标由 macOS 和应用管理。"
+  },
+  "skipped": {
+    "en": "Skipped duplicate or unsupported apps",
+    "zh-Hans": "已跳过重复或无法添加的应用"
+  },
+  "active": {
+    "en": "Active",
+    "zh-Hans": "当前应用"
+  },
+  "running": {
+    "en": "Running",
+    "zh-Hans": "运行中"
+  },
+  "stopped": {
+    "en": "Not running",
+    "zh-Hans": "未运行"
+  },
+  "missing": {
+    "en": "Check that the app is still installed on this Mac.",
+    "zh-Hans": "请确认它仍安装在这台 Mac 上。"
+  },
+  "language": {
+    "en": "Language",
+    "zh-Hans": "语言"
+  },
+  "chinese": {
+    "en": "简体中文",
+    "zh-Hans": "简体中文"
+  },
+  "english": {
+    "en": "English",
+    "zh-Hans": "English"
+  },
+  "top": {
+    "en": "Top · Gemini",
+    "zh-Hans": "上 · Gemini"
+  },
+  "bottom": {
+    "en": "Bottom · Third-party",
+    "zh-Hans": "下 · 第三方"
+  },
+  "badge": {
+    "en": "Badge %@",
+    "zh-Hans": "%@ 条提醒"
+  },
+  "notification": {
+    "en": "New notification",
+    "zh-Hans": "有提醒"
+  },
+  "openError": {
+    "en": "Couldn’t open %@",
+    "zh-Hans": "无法打开 %@"
+  },
+  "aboutText": {
+    "en": "Click to switch apps. Click again to minimize or hide.\nA dot means running, a blue line means active, and red indicates a connection issue.\nIcons bounce when a new request needs your attention.\n\nBar height shows the remaining 5-hour quota, or the weekly quota if unavailable.\nAntigravity shows Gemini above third-party models.\nWeekly balance determines the color. Green starts at 50%, yellow at 20%, and red is below 20%.\n\nDrag icons to reorder. Hold a file over an icon to switch apps.\nDrop it to keep it on the file shelf for 60 seconds, then drag it into a chat.",
+    "zh-Hans": "单击切换应用，再次单击最小化或隐藏。\n白点表示运行中，蓝线表示当前应用，红色表示连接异常。\n需要确认时，图标会短暂跳动。\n\n柱高优先显示 5 小时剩余额度，缺失时显示周额度。\nAntigravity 上为 Gemini，下为第三方模型。\n周额度剩余 50% 及以上为绿色，20% 至 49% 为黄色，低于 20% 为红色。\n\n拖动图标排序。拖入文件后稍停可切换应用。\n松手暂存 60 秒，再将卡片拖至对话输入框。"
+  },
+  "offline": {
+    "en": "Offline",
+    "zh-Hans": "网络未接通"
+  },
+  "unreachable": {
+    "en": "Service unreachable",
+    "zh-Hans": "服务连接异常"
+  },
+  "checking": {
+    "en": "Checking connection",
+    "zh-Hans": "网络检测中"
+  },
+  "retry": {
+    "en": "Rechecking connection",
+    "zh-Hans": "正在复查网络"
+  },
+  "online": {
+    "en": "Online",
+    "zh-Hans": "网络已接通"
+  },
+  "reachable": {
+    "en": "Service reachable",
+    "zh-Hans": "服务可达"
+  },
+  "empty": {
+    "en": "No recent data",
+    "zh-Hans": "暂无新数据"
+  },
+  "weekly": {
+    "en": "Week",
+    "zh-Hans": "周"
+  },
+  "shortWindow": {
+    "en": "5h",
+    "zh-Hans": "5 小时"
+  },
+  "dragHint": {
+    "en": "Drag this card into the chat input.",
+    "zh-Hans": "将此卡片拖入目标对话的输入框"
+  },
+  "closeShelf": {
+    "en": "Close file shelf",
+    "zh-Hans": "关闭暂存卡片"
+  },
+  "ready": {
+    "en": "Ready to attach",
+    "zh-Hans": "待添加"
+  },
+  "fileCount": {
+    "en": "%@ files",
+    "zh-Hans": "%@ 个文件"
+  },
+  "dragLabel": {
+    "en": "Drag to %@ chat. Files: %@",
+    "zh-Hans": "拖入 %@ 对话，共 %@ 个文件"
+  }
+}

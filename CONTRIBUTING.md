@@ -1,8 +1,10 @@
-# 开发约定
+# Developing SideAgents
 
-使用功能分支，提交时说明受影响的功能及验证方式。修改监控适配器时，优先增加合成测试数据，覆盖缺失、过期和格式不匹配等情况。
+Use a feature branch and describe the behavior you changed. Include the macOS and Xcode versions used for testing. Use synthetic fixtures for logs and databases, including stale data, missing fields and invalid values.
 
-## 提交前
+## Local checks
+
+Run these commands from the repository root.
 
 ```sh
 swift format format --in-place --recursive Sources Tests Tools
@@ -10,19 +12,29 @@ swift format format --in-place --recursive Sources Tests Tools
 git diff --check
 ```
 
-图标的源文件为 Tools/Icon.swift。修改图标后同步更新预览图。
+Run `swift test` for unit tests alone. Set `SIGN_IDENTITY` to an existing signing identity if needed. Keep signing credentials, real app data, personal paths and screenshots containing private information out of commits. Build output belongs in `.build/` and `dist/`.
+
+The [GitHub Actions example](docs/examples/macos-ci.yml) is inactive. Maintainers can copy it to `.github/workflows/ci.yml` to run the checks manually or on pull requests to main.
+
+## Icon changes
+
+Edit `Tools/Icon.swift` and refresh the README preview. Check the small sizes as well as the full-size artwork. The build script generates the ICNS file from this same source.
 
 ```sh
-swift Tools/Icon.swift .build/AgentBar.iconset
-cp .build/AgentBar.iconset/icon_128x128@2x.png Resources/AgentBar.png
+swift Tools/Icon.swift .build/SideAgents.iconset
+cp .build/SideAgents.iconset/icon_128x128@2x.png Resources/SideAgents.png
 ```
 
-本地运行 Scripts/check.sh 可执行全部测试与打包检查。仓库附有[可选的 GitHub Actions 模板](docs/examples/macos-ci.yml)，默认未启用。启用时用具备工作流权限的账号将模板复制到 .github/workflows/ci.yml 后提交，之后可手动触发或在向 main 发起合并请求时运行。不要把本地签名证书、个人路径、数据库或真实会话放进测试样例。构建产物保留在 dist 和 .build。
+## Interface text
 
-## 桌面回归检查
+Keep repository documentation and code comments in English. Add user-facing text to `Sources/SideAgents/Translations.json` under both language codes, and register its key in `Language.swift`. The tests check coverage and placeholder counts.
 
-1. 从固定安装位置启动，检查应用名与图标，核对辅助功能已授权和未授权两种情况下的切换行为。
-2. 切换显示器、拖动排序、重启，核对原来的顺序及显示位置。
-3. 有额度、无额度、断网及恢复后，分别检查提示。确认图标只在出现新的待确认事件时跳动。
-4. 用无敏感信息的测试文件验证悬停切换和暂存超时，确认不会自动发送。
-5. 验证休眠唤醒后只有一个定时器，登录启动条目只指向一个安装位置。
+## Desktop regression checks
+
+1. Verify the first launch uses Simplified Chinese. Switch to English, relaunch, and switch back. Verify the icon, menus, tooltips and accessibility labels.
+2. Check switching, minimizing and hiding with and without Accessibility permission.
+3. Reorder apps, choose another display and relaunch. Verify the order and display selection.
+4. Check quota bars with fresh, partial and missing samples. Test connection loss and recovery.
+5. Confirm a newly detected request triggers a bounce and a duplicate event does not.
+6. Drag a harmless local file across an icon and test shelf expiry. Verify that no message is sent automatically.
+7. Sleep and wake the displays. Check that monitoring resumes once and the login item points to the intended installation.

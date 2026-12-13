@@ -62,7 +62,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let floating = NSPanel(
             contentRect: NSRect(origin: origin, size: card.bounds.size),
             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        floating.title = "AgentBar · 文件暂存"
+        floating.title = L(.shelfTitle)
         floating.level = .floating
         floating.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
         floating.hidesOnDeactivate = false
@@ -105,7 +105,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         } catch {
             let notice = NSAlert()
-            notice.messageText = "无法更改 AgentBar 登录启动设置"
+            notice.messageText = L(.loginError)
             notice.informativeText = error.localizedDescription
             notice.runModal()
         }
@@ -131,7 +131,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     private var panel: NSPanel?
     private var minimizedWindows: [String: AXUIElement] = [:]
-    private let agentQueue = DispatchQueue(label: "AgentBar.balance", qos: .utility)
+    private let agentQueue = DispatchQueue(label: "SideAgents.balance", qos: .utility)
     private let watcher = RequestWatcher()
     private var balances = [String: [Balance]]()
     private var checking = false
@@ -274,7 +274,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let panel = NSPanel(
             contentRect: NSRect(origin: .zero, size: panelSize),
             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        panel.title = "AgentBar"
+        panel.title = "SideAgents"
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
@@ -321,13 +321,13 @@ final class Launcher: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.autoenablesItems = false
         if apps.indices.contains(index) {
             menu.addItem(.sectionHeader(title: apps[index].name))
-            add("向上移", "arrow.up", #selector(moveUp(_:)), enabled: index > 0)
-            add("向下移", "arrow.down", #selector(moveDown(_:)), enabled: index < apps.count - 1)
-            add("从 AgentBar 移除", "minus.circle", #selector(remove(_:)), enabled: apps.count > 1)
+            add(L(.up), "arrow.up", #selector(moveUp(_:)), enabled: index > 0)
+            add(L(.down), "arrow.down", #selector(moveDown(_:)), enabled: index < apps.count - 1)
+            add(L(.remove), "minus.circle", #selector(remove(_:)), enabled: apps.count > 1)
             menu.addItem(.separator())
         }
-        add("添加应用…", "plus.circle", #selector(addApplication))
-        let location = NSMenuItem(title: "显示屏", action: nil, keyEquivalent: "")
+        add(L(.addApps), "plus.circle", #selector(addApplication))
+        let location = NSMenuItem(title: L(.display), action: nil, keyEquivalent: "")
         location.image = NSImage(systemSymbolName: "display", accessibilityDescription: nil)
         let choices = NSMenu()
         let saved = UserDefaults.standard.string(forKey: "screenID")
@@ -338,24 +338,41 @@ final class Launcher: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.state = id == saved ? .on : .off
             choices.addItem(item)
         }
-        option("自动（最左侧）", nil)
+        option(L(.automatic), nil)
         for (n, screen) in NSScreen.screens.enumerated() {
             if let id = screen.identifier { option("\(n+1) · \(screen.localizedName)", id) }
         }
         if let saved, !NSScreen.screens.contains(where: { $0.identifier == saved }) {
-            let offline = NSMenuItem(title: "已选屏幕未连接，暂用最左侧", action: nil, keyEquivalent: "")
+            let offline = NSMenuItem(
+                title: L(.unavailable), action: nil, keyEquivalent: "")
             choices.addItem(offline)
         }
         location.submenu = choices
         menu.addItem(location)
-        if !AXIsProcessTrusted() { add("启用窗口最小化…", "macwindow", #selector(requestAccessibility(_:))) }
+        let language = NSMenuItem(title: L(.language), action: nil, keyEquivalent: "")
+        language.image = NSImage(systemSymbolName: "globe", accessibilityDescription: nil)
+        let options = NSMenu()
+        for locale in AppLanguage.allCases {
+            let option = NSMenuItem(title: locale.title, action: #selector(selectLanguage(_:)), keyEquivalent: "")
+            option.representedObject = locale.rawValue
+            option.state = locale == AppLanguage.current ? .on : .off
+            option.target = self
+            options.addItem(option)
+        }
+        language.submenu = options
+        menu.addItem(language)
+        if !AXIsProcessTrusted() {
+            add(L(.minimize), "macwindow", #selector(requestAccessibility(_:)))
+        }
         menu.addItem(.separator())
         let login = SMAppService.mainApp.status
-        add(login == .requiresApproval ? "登录时启动（等待系统批准）…" : "登录时启动", "power.circle", #selector(switchLogin))
+        add(
+            login == .requiresApproval ? L(.loginPending) : L(.login), "power.circle",
+            #selector(switchLogin))
         menu.items.last?.state = login == .enabled ? .on : (login == .requiresApproval ? .mixed : .off)
-        add("重新检测网络", "arrow.clockwise", #selector(refreshConnection))
-        add("关于 AgentBar", "info.circle", #selector(about))
-        add("退出 AgentBar", "power", #selector(quit))
+        add(L(.checkNetwork), "arrow.clockwise", #selector(refreshConnection))
+        add(L(.about), "info.circle", #selector(about))
+        add(L(.quit), "power", #selector(quit))
     }
 
     @objc private func quit() { NSApp.terminate(nil) }
@@ -363,11 +380,27 @@ final class Launcher: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSApp.activate(ignoringOtherApps: true)
         NSApp.orderFrontStandardAboutPanel(options: [
             .credits: NSAttributedString(
-                string:
-                    "单击切换，再次单击最小化或隐藏。\n白点表示运行中，蓝线表示当前应用，红色表示连接异常。\n柱高优先显示 5 小时余额，缺失时显示周余额。\nAntigravity 上为 Gemini，下为第三方模型。\n周余额 ≥50% 绿，20–49% 黄，<20% 红。\n检测到新的待确认请求时图标短暂跳动。\n拖动图标可排序，拖入文件后稍停可切换应用。\n松手暂存 60 秒，再拖卡片至对话输入框。"
+                string: L(.aboutText)
             )
         ])
     }
+    @objc private func selectLanguage(_ item: NSMenuItem) {
+        guard let code = item.representedObject as? String, let language = AppLanguage(rawValue: code),
+            language != AppLanguage.current
+        else { return }
+        language.select()
+        showState()
+        if let shelf = attachment, let oldCard = shelf.contentView as? AttachmentCard {
+            let replacement = AttachmentCard(oldCard.files, app: oldCard.appName)
+            replacement.dismiss = oldCard.dismiss
+            shelf.title = L(.shelfTitle)
+            shelf.contentView = replacement
+        }
+        picker?.title = L(.addTitle)
+        picker?.prompt = L(.add)
+        picker?.message = L(.addHint)
+    }
+
     @objc private func selectScreen(_ item: NSMenuItem) {
         UserDefaults.standard.set(item.representedObject as? String, forKey: "screenID")
         rebuild()
@@ -395,9 +428,10 @@ final class Launcher: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         let dialog = NSOpenPanel()
-        dialog.title = "向 AgentBar 添加应用"
-        dialog.prompt = "添加"
-        dialog.message = "只会在左侧添加入口。原生程序坞中的图标由 macOS 和应用管理。"
+        dialog.title = L(.addTitle)
+        dialog.prompt = L(.add)
+        dialog.message =
+            L(.addHint)
         dialog.directoryURL = URL(fileURLWithPath: "/Applications", isDirectory: true)
         dialog.allowedContentTypes = [.applicationBundle]
         dialog.canChooseDirectories = false
@@ -423,7 +457,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self.saveList()
             if !skipped.isEmpty {
                 let notice = NSAlert()
-                notice.messageText = "已跳过重复或不可添加的应用"
+                notice.messageText = L(.skipped)
                 notice.informativeText = skipped.joined(separator: "\n")
                 notice.runModal()
             }
@@ -545,7 +579,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSMenuDelegate {
         for (app, item) in zip(apps, dockItems) {
             let live = running.contains(app.bundleID)
             let active = front == app.bundleID
-            let state = active ? "当前应用" : (live ? "运行中" : "未运行")
+            let state = active ? L(.active) : (live ? L(.running) : L(.stopped))
             let label = live ? labels[app.bundleID] : nil
             let button = item.button
             button.active = active
@@ -559,9 +593,10 @@ final class Launcher: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if app.bundleID == Agents.codex, let one = readings.first {
                 suffix = " · " + one.text
             } else if app.bundleID == Agents.anti, readings.count == 2 {
-                suffix = "\n上 · Gemini  " + readings[0].text + "\n下 · 第三方  " + readings[1].text
+                suffix = "\n" + L(.top) + " · " + readings[0].text + "\n" + L(.bottom) + " · " + readings[1].text
             }
-            let value = state + network + (label.map { $0 == "•" ? " · 有提醒" : " · \($0) 条提醒" } ?? "")
+            let value =
+                state + network + (label.map { " · " + ($0 == "•" ? L(.notification) : L(.badge, $0)) } ?? "")
             let tip = app.name + " · " + value + suffix
             if button.toolTip != tip {
                 button.toolTip = tip
@@ -618,7 +653,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSMenuDelegate {
         button.layer?.removeAnimation(forKey: "needsAction")
         let app = apps[button.tag]
         guard let url = app.url else {
-            showError(for: app, reason: "请确认它仍安装在这台 Mac 上。")
+            showError(for: app, reason: L(.missing))
             return
         }
         let workspace = NSWorkspace.shared
@@ -692,7 +727,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func showError(for app: LaunchTarget, reason: String) {
         let alert = NSAlert()
-        alert.messageText = "无法打开 \(app.name)"
+        alert.messageText = L(.openError, app.name)
         alert.informativeText = reason
         alert.runModal()
     }

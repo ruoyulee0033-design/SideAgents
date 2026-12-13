@@ -39,10 +39,10 @@ struct ReachabilityState: Equatable {
         unavailable = failures >= 2
     }
     func message(for target: NetworkTarget) -> String {
-        if unavailable { return target == .internet ? "网络未接通" : "服务连接异常" }
-        if !checked { return "网络检测中" }
-        if failures == 1 { return "正在复查网络" }
-        return target == .internet ? "网络已接通" : "服务可达"
+        if unavailable { return target == .internet ? L(.offline) : L(.unreachable) }
+        if !checked { return L(.checking) }
+        if failures == 1 { return L(.retry) }
+        return target == .internet ? L(.online) : L(.reachable)
     }
 }
 
@@ -90,7 +90,7 @@ final class NetworkProbe: Sendable {
 @MainActor
 final class ConnectionMonitor {
     private let monitor = NWPathMonitor()
-    private let queue = DispatchQueue(label: "AgentBar.network.path", qos: .utility)
+    private let queue = DispatchQueue(label: "SideAgents.network.path", qos: .utility)
     private let probe = NetworkProbe()
     private var targets = Set<NetworkTarget>()
     private var states = [NetworkTarget: ReachabilityState]()
@@ -145,7 +145,7 @@ final class ConnectionMonitor {
         disconnected || states[target]?.unavailable == true
     }
     func message(_ target: NetworkTarget) -> String {
-        disconnected ? "网络未接通" : (states[target] ?? ReachabilityState()).message(for: target)
+        disconnected ? L(.offline) : (states[target] ?? ReachabilityState()).message(for: target)
     }
     private func cancelChecks() {
         for check in checks.values { check.cancel() }

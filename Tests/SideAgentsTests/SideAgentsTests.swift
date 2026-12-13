@@ -1,9 +1,9 @@
 import Foundation
 import XCTest
 
-@testable import AgentBar
+@testable import SideAgents
 
-final class AgentBarTests: XCTestCase {
+final class SideAgentsTests: XCTestCase {
     func testBalancePrecedenceAndBounds() {
         XCTAssertEqual(Balance(8, 90).level, 8)
         XCTAssertEqual(Balance(0, 70).level, 0)

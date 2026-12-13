@@ -2,7 +2,7 @@ import AppKit
 import UniformTypeIdentifiers
 
 final class LaunchButton: NSButton, NSDraggingSource {
-    static let reorderType = NSPasteboard.PasteboardType("local.agentbar.reorder.item")
+    static let reorderType = NSPasteboard.PasteboardType("local.sideagents.reorder.item")
     var dropFocus = false {
         didSet {
             wantsLayer = true
@@ -168,12 +168,14 @@ final class DropSurface: NSVisualEffectView {
 }
 
 // The user finishes the drag in the selected conversation. Never synthesize
-// paste/return, inspect a file's contents, or send a message from AgentBar.
+// paste/return, inspect a file's contents, or send a message from SideAgents.
 final class AttachmentCard: NSView, NSDraggingSource {
     let files: [URL]
+    let appName: String
     var dismiss: (() -> Void)?
     var isDragging = false
     init(_ files: [URL], app: String) {
+        self.appName = app
         self.files = files
         super.init(frame: NSRect(x: 0, y: 0, width: 284, height: 78))
         wantsLayer = true
@@ -194,17 +196,17 @@ final class AttachmentCard: NSView, NSDraggingSource {
             field.maximumNumberOfLines = 1
             addSubview(field)
         }
-        label(app + "  ·  待添加", 49, 11, .systemCyan)
-        label(files.count == 1 ? files[0].lastPathComponent : "\(files.count) 个文件", 30, 13, .white)
-        label("将此卡片拖入目标对话的输入框", 9, 11, NSColor.white.withAlphaComponent(0.8))
+        label(app + "  ·  " + L(.ready), 49, 11, .systemCyan)
+        label(files.count == 1 ? files[0].lastPathComponent : L(.fileCount, String(files.count)), 30, 13, .white)
+        label(L(.dragHint), 9, 11, NSColor.white.withAlphaComponent(0.8))
         let close = NSButton(
-            image: NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: "关闭暂存卡片")!,
+            image: NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: L(.closeShelf))!,
             target: self, action: #selector(closeCard))
         close.frame = NSRect(x: 250, y: 44, width: 28, height: 28)
         close.contentTintColor = .lightGray
         close.isBordered = false
         addSubview(close)
-        setAccessibilityLabel("拖入 \(app) 对话，\(files.count) 个文件")
+        setAccessibilityLabel(L(.dragLabel, app, String(files.count)))
     }
     required init?(coder: NSCoder) { fatalError() }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }

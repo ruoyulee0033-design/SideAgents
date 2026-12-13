@@ -1,22 +1,25 @@
-# 功能创新性评估
+# Design decisions and limitations
 
-2026 年 12 月 13 日 · 基于当前源码及下列公开项目说明的定性比较。未进行专利检索、商标检索或同条件性能评测。
+## App-level navigation
 
-## 结论
+SideAgents associates each icon with a macOS application bundle. Clicking an icon returns to that app. This keeps one stable target per app, even as conversations change. Multiple conversations in the same app share a single icon. A bounce cannot identify or open a specific conversation.
 
-AgentBar 的主要贡献是把应用切换、余量判断和异常处理放到同一个常驻图标上。对于同时运行多个桌面助手、用双屏阅读和写作的用户，这种交互组合具有中等偏上的差异化。单项技术已有较多先例，暂时缺少支持技术首创或独占优势的证据。
+## Reading the sidebar
 
-| 任务 | 现有方案 | AgentBar 的选择及局限 |
-| --- | --- | --- |
-| 发现等待处理的任务 | [AgentDock](https://github.com/jstarfruits/AgentDock) 提供悬浮面板、提醒及工作区跳转 | 图标原地跳动，直接切回应用。粒度停留在应用级，多个会话共享同一图标。 |
-| 判断是否还有额度 | [CodexBar](https://github.com/steipete/CodexBar) 支持多个服务及[不同的 Antigravity 数据来源](https://github.com/steipete/CodexBar/blob/main/docs/antigravity.md) | 柱高表示短时余量，颜色表示周余量。Antigravity 分两段保留不同模型组的信息。覆盖范围取决于本机 Cockpit Tools 数据。 |
-| 处理权限请求 | [另一款同名 AgentBar](https://github.com/michalstrnadel/AgentBar) 可从菜单栏或屏幕顶部直接处理请求 | 本应用只发出提示，把处理留在原应用。减少集成依赖，同时多一次切换。 |
-| 选择应用并交接文件 | 启动器和拖放是成熟的桌面交互 | 在拖入前即可看见服务状态及余量。允许悬停切换或暂存后手动投递，避免误发到当前会话。 |
+The left edge shows running state and connectivity. The upper-right badge mirrors the app’s notification label. The right edge shows quota information when available. Keeping these indicators separate lets the user check an app before switching to it.
 
-## 值得验证的假设
+Height and color can convey different remaining balances. A long red bar can mean that the current five-hour window has ample capacity while the weekly balance is below 20%. The tooltip provides the numerical values. The display depends on data freshness and availability in Cockpit Tools.
 
-1. 在两个以上应用间交替处理文档时，侧栏是否缩短从发现待确认事件到打开正确应用的时间。可与原生 Dock 加独立额度工具做同任务对照。
-2. 用户能否不打开说明就区分“五小时剩余多，但周余量少”和“五小时余量缺失”。前者可显示长红柱，后者回退到周余量。可记录首次判断的正确率。
-3. 同一应用有多个会话时，记录用户打开错误会话的次数。若这一问题频发，可优先探索由应用正式支持的会话跳转方式。
+## File handoff
 
-现用名称在 GitHub 已有同名工具。私有仓库按用户选择保留 AgentBar。若计划公开分发，应先评估名称辨识度、签名与公证、非公开接口及第三方数据格式的长期维护成本。
+A user can hold a file over a supported app icon to bring it forward, or release the file on the icon and drag it from the temporary shelf. In both cases, the user selects the destination conversation. SideAgents does not send messages, approve requests or transfer chat history between providers.
+
+## Related projects
+
+[AgentDock](https://github.com/jstarfruits/AgentDock) provides a floating session view and workspace navigation. [CodexBar](https://github.com/steipete/CodexBar) tracks usage across multiple providers. [AgentBar](https://github.com/michalstrnadel/AgentBar) handles approval prompts from the menu bar. These projects are independent of SideAgents.
+
+## Questions for usability testing
+
+- How long does it take to return to the correct app and conversation after a request appears?
+- Can users distinguish a low weekly balance from a low five-hour balance without opening the tooltip?
+- How often does a user switch to the right app but end up in the wrong conversation?

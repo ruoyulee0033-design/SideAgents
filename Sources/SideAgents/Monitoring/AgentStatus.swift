@@ -21,8 +21,10 @@ struct Balance: Equatable, Sendable {
         return week >= 50 ? .high : (week >= 20 ? .medium : .low)
     }
     var text: String {
-        let details = [short.map { "5h \($0)%" }, week.map { "周 \($0)%" }].compactMap { $0 }
-        return details.isEmpty ? "暂无新数据" : details.joined(separator: " · ")
+        let details = [short.map { "\(L(.shortWindow)) \($0)%" }, week.map { "\(L(.weekly)) \($0)%" }].compactMap {
+            $0
+        }
+        return details.isEmpty ? L(.empty) : details.joined(separator: " · ")
     }
     static let empty = Balance(nil, nil)
 }

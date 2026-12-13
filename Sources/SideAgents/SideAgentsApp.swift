@@ -1,7 +1,7 @@
 import AppKit
 
 @main
-private struct LauncherApp {
+private struct SideAgentsApp {
     @MainActor
     static func main() {
         let application = NSApplication.shared

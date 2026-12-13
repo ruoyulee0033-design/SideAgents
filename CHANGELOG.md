@@ -1,12 +1,21 @@
-# 更新记录
+# Changelog
+
+## 2.6.0 · 2026-12-13
+
+- Renamed AgentBar to SideAgents across the macOS app, Swift package, test target and build scripts.
+- Replaced the app icon with a joined S and A monogram and a status dot.
+- Added a language menu for Simplified Chinese and English. The initial selection is Simplified Chinese. SideAgents remembers the selection across launches.
+- Updated the repository documentation in English.
+- Changed the default bundle identifier to `local.sideagents.desktop`. Existing installations can retain their identifier with the `BUNDLE_ID` build option.
 
 ## 2.5.0 · 2026-12-13
 
-- LeftBar 更名为 AgentBar。更新程序、菜单、关于窗口、文件暂存卡和应用图标。
-- 建立 SwiftPM 工程，按功能拆分启动器、交互控件和监控逻辑。
-- 增加可参数化的本地打包脚本、单元测试、本地检查流程、可选的 macOS CI 模板和隐私文档。
+- Renamed LeftBar to AgentBar.
+- Split the source into a Swift package with launcher, UI and monitoring components.
+- Added tests, packaging scripts, an optional macOS CI example and data access notes.
 
-## 2.4 · LeftBar
+## 2.4
 
-- 改用文件变化通知和定期检查，缓存额度数据，减少外部角标查询与无效重绘。
-- 屏幕休眠时暂停后台检查，唤醒后恢复。
+- Combined file change notifications with periodic checks and cached quota readings.
+- Reduced external badge queries and unnecessary redraws.
+- Paused background checks during display sleep and resumed them on wake.
