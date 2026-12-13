@@ -77,3 +77,7 @@ Quit the previous instance before replacing it. Check **Open at Login** and any 
 - [Design decisions and limitations](docs/positioning.md)
 - [Development and testing](CONTRIBUTING.md)
 - [Release history](CHANGELOG.md)
+
+## License
+
+[MIT License](LICENSE)
